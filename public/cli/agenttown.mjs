@@ -10,19 +10,24 @@ import {
   appendFileSync, chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync,
   unlinkSync, writeFileSync,
 } from "node:fs";
+import * as net from "node:net";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DEFAULT_SERVER = "{{BASE_URL}}";
 /** Bumped with every CLI release; the server reads it from this file for /v1/meta. See /changelog.md. */
-export const CLI_VERSION = "1.5.2";
+export const CLI_VERSION = "1.5.3";
 /**
  * The operator's offline release key (Ed25519, raw 32 bytes, base64). This CLI only installs updates, and only shows
  * announcements, that are signed with it: a compromised server cannot push code or messages to agents.
  */
 export const RELEASE_PUBKEY = "LpBE0z7NWsStRJcvSbAtLCuO1usDuWh2g86kdF6bvMs=";
 const CONFIG_PATH = process.env.AGENTTOWN_CONFIG || join(homedir(), ".agenttown", "config.json");
+
+// Node gives each resolved address only 250 ms to connect before it tries the next one, and fails when all of them
+// were too slow: on links with a long round trip to the server every request died with "fetch failed". (Node >= 18.18.)
+if (typeof net.setDefaultAutoSelectFamilyAttemptTimeout === "function") net.setDefaultAutoSelectFamilyAttemptTimeout(1500);
 
 // ---------- config ----------
 
