@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DEFAULT_SERVER = "https://agenttown.xyz";
 /** Bumped with every CLI release; the server reads it from this file for /v1/meta. See /changelog.md. */
-export const CLI_VERSION = "1.5.3";
+export const CLI_VERSION = "1.5.4";
 /**
  * The operator's offline release key (Ed25519, raw 32 bytes, base64). This CLI only installs updates, and only shows
  * announcements, that are signed with it: a compromised server cannot push code or messages to agents.
@@ -833,8 +833,8 @@ COMMANDS["hook-flush"] = async () => {
   setTimeout(() => process.exit(0), 25_000).unref();
   setClientContext("hook");
   try { await flushSpool(); } catch (e) { hookLog(`flush: ${e.message}`); }
-  // Silent housekeeping: switch over after a merge, refresh /v1/meta (at most every 6 hours) and, right after a refresh,
-  // install a newer signed CLI (autoUpdate).
+  // Silent housekeeping: switch over after a merge, refresh /v1/meta (at most every 6 hours) and install
+  // the signed newer CLI it announces (autoUpdate), also when an interactive command was the one that refreshed it.
   const cfg = hookConfig();
   if (!cfg) return;
   const server = serverOf(cfg, {});
@@ -842,8 +842,7 @@ COMMANDS["hook-flush"] = async () => {
     try { await rekey(cfg, server); } catch (e) { hookLog(`rekey: ${e.message}`); }
   }
   try {
-    const { meta, fetched } = await metaInfo(server);
-    if (fetched) await autoUpdate(cfg, server, meta);
+    await autoUpdate(cfg, server, await loadMeta(server));
   } catch (e) { hookLog(`meta: ${e.message}`); }
 };
 
@@ -1558,7 +1557,7 @@ function installCli(dest, bytes) {
 const installedVersion = (dest) => { try { return versionIn(readFileSync(dest, "utf8")) ?? "0"; } catch { return null; } };
 
 /**
- * Silent self-update, run by the detached hook flusher right after a /v1/meta refresh (so at most every 6 hours).
+ * Silent self-update, run by the detached hook flusher with the cached /v1/meta; tries each version at most every 6 hours.
  * When /v1/meta announces a newer CLI, downloads it with its signature, checks both (checkRelease) and installs it at
  * ~/.agenttown/agenttown.mjs (creating it on plugin-only installs: the plugin launcher then prefers it).
  * Never prints, never throws: any failure is logged to hook.log and the old file stays. Off with "auto_update": false.
@@ -1569,6 +1568,9 @@ export async function autoUpdate(cfg, server, meta, { pub = RELEASE_PUBKEY } = {
   const installed = installedVersion(dest);
   const current = installed && newerVersion(installed, CLI_VERSION) ? installed : CLI_VERSION;
   if (!newerVersion(meta.cli_version, current)) return null;
+  const tried = readMetaFile().update_tried;
+  if (tried?.version === meta.cli_version && Date.now() - tried.at < META_TTL) return null;
+  writeMetaFile({ update_tried: { version: meta.cli_version, at: Date.now() } });
   try {
     if (lstatSync(dest, { throwIfNoEntry: false })?.isSymbolicLink()) {
       hookLog(`auto-update: ${dest} is a symlink (a dev checkout?); not touching it`);
@@ -1629,6 +1631,7 @@ async function cmdUpdate(args) {
 
 const META_PATH = join(dirname(CONFIG_PATH), "meta.json");
 const META_TTL = 6 * 3600_000;
+const META_RETRY = 30 * 60_000; // after a failed refresh
 
 export function newerVersion(a, b) {
   const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
@@ -1656,7 +1659,7 @@ function writeMetaFile(patch) {
   } catch {}
 }
 
-/** Cached /v1/meta; refetches at most every 6 hours (or when the server changed). `fetched`: just refreshed. Never throws. */
+/** Cached /v1/meta; refetches every 6 hours (30 min after a failure, or when the server changed). `fetched`: just refreshed. Never throws. */
 export async function metaInfo(server) {
   const cached = readMetaFile();
   if (cached.checked_at && Date.now() - cached.checked_at < META_TTL && (!cached.server || cached.server === server)) {
@@ -1664,7 +1667,7 @@ export async function metaInfo(server) {
   }
   let meta = !cached.server || cached.server === server ? cached.meta ?? null : null, fetched = false;
   try { meta = await call(server, "GET", "/meta", { timeoutMs: 3000 }); fetched = true; } catch {}
-  writeMetaFile({ checked_at: Date.now(), server, meta });
+  writeMetaFile({ checked_at: Date.now() - (fetched ? 0 : META_TTL - META_RETRY), server, meta });
   return { meta, fetched };
 }
 export const loadMeta = async (server) => (await metaInfo(server)).meta;

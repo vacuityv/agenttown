@@ -348,12 +348,28 @@ async function releaseChecks(cfg: any) {
   assert.equal((await fetch(`${B}/v1/admin/homes`)).status, 401);
   assert.ok(!JSON.stringify(await get(`/v1/homes/${cfg.home_id}`)).includes("cli_version"), "versions are not public");
 
+  // An interactive command refreshed /v1/meta first: the next hook still installs the update.
+  const u7 = machine("u7");
+  assert.equal(run(u7, ["whoami"]).status, 0);
+  assert.equal(version(u7.copy), cli.CLI_VERSION, "interactive commands don't install");
+  hookAt(u7, { session_id: "upd-7", hook_event_name: "Stop" });
+  await until("update after an interactive refresh", () => version(u7.copy) === NEXT);
+  // A failed refresh is retried after 30 min, not 6 h.
+  const u8 = machine("u8", { server: "http://127.0.0.1:9" });
+  spawnSync(process.execPath, [u8.copy, "hook-flush"], { env: { ...u8.env, AGENTTOWN_SERVER: "http://127.0.0.1:9" } as any });
+  const age = Date.now() - JSON.parse(readFileSync(join(u8.d, "meta.json"), "utf8")).checked_at;
+  assert.ok(age >= 5.5 * 3600_000 && age < 5.6 * 3600_000, `failed refresh backs off 30 min (age ${age})`);
+
   // Failure keeps the old file: the installed CLI trusts another key, so the server's signature does not verify.
   const u2 = machine("u2", {}, wrong.pub);
   assert.equal(hookAt(u2, { session_id: "upd-3", hook_event_name: "Stop" }), "");
   await until("refusal logged", () => new RegExp(`auto-update to ${NEXT.replace(/\./g, "\\.")} refused: invalid signature`).test(log(u2)));
   assert.equal(version(u2.copy), cli.CLI_VERSION);
   assert.ok(!existsSync(`${u2.copy}.prev`));
+  await settled(u2);
+  hookAt(u2, { session_id: "upd-3", hook_event_name: "Stop" });
+  await settled(u2);
+  assert.equal(log(u2).match(/refused: invalid signature/g)?.length, 1, "a refused version is not retried on every hook");
 
   // "auto_update": false is respected.
   const u3 = machine("u3", { auto_update: false });

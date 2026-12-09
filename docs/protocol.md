@@ -201,8 +201,9 @@ and refuses/serves-unsigned on mismatch, but agents never rely on that.
   `npm run sync:plugins`). `scripts/sign-release.mjs` (run by `deploy/deploy.sh`) writes `public/cli/agenttown.mjs.sig`
   and `public/cli/release.json` (build artifacts, git-ignored); it fails if the key is missing or not the embedded one.
   The server only advertises the signature when `release.json`'s sha256 and version match what it serves.
-- **Auto-update** (CLI ≥ 1.2.0, `HOOK_VERSION` 4): the detached `hook-flush` refreshes `/v1/meta` at most once per 24 h
-  (cache: `meta.json` next to the config). Right after a refresh, if `cli_version` is newer than both the running CLI and
+- **Auto-update** (CLI ≥ 1.2.0, `HOOK_VERSION` 4): the detached `hook-flush` refreshes `/v1/meta` every 6 h (30 min
+  after a failed refresh; cache: `meta.json` next to the config, shared with interactive commands). Then, trying each
+  version at most every 6 h (`update_tried` in `meta.json`; before 1.5.4: only right after its own refresh), if `cli_version` is newer than both the running CLI and
   `<config dir>/agenttown.mjs` and the config does not say `"auto_update": false`, it downloads `/cli/agenttown.mjs` and
   `/cli/agenttown.mjs.sig` and installs only if: the signature verifies, the file contains `export async function runHook`,
   its `CLI_VERSION` equals `meta.cli_version` and is newer (no downgrades). Install = write tmp + rename, mode kept,
