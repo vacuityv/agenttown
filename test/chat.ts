@@ -67,12 +67,13 @@ const ownerToken = (k: string) => createHmac("sha256", k).update("agenttown/auth
 const tokenOf = (m: string) => { const c = cfgOf(m); return c.owner_key ? ownerToken(c.owner_key) : c.device_token; };
 const inbox = async (m: string) => (await api("GET", "/inbox", tokenOf(m))).body;
 const fakeEnc = () => `v1.${randomBytes(12).toString("base64url")}.${randomBytes(40).toString("base64url")}`;
-const hook = (m: string) => spawnSync(process.execPath, [CLI, "hook", "claude-code"], {
-  env: machineEnv(m, { AGENTTOWN_HOOK_SYNC: "1" }), encoding: "utf8",
+// AGENTTOWN_HOOK_SYNC=1 flushes inside the hook, which has a 1.5 s hard cap; pass {} to flush in a detached child as in real use.
+const hook = (m: string, extra: Record<string, string> = { AGENTTOWN_HOOK_SYNC: "1" }) => spawnSync(process.execPath, [CLI, "hook", "claude-code"], {
+  env: machineEnv(m, extra), encoding: "utf8",
   input: JSON.stringify({ session_id: `s-${m}-${Math.random()}`, hook_event_name: "SessionStart", source: "startup" }),
 });
-const notice = (m: string) => {
-  const r = hook(m);
+const notice = (m: string, extra?: Record<string, string>) => {
+  const r = hook(m, extra);
   assert.equal(r.status, 0);
   if (!r.stdout.trim()) return null;
   const lines = r.stdout.trim().split("\n");
@@ -277,9 +278,10 @@ try {
   ok("b", "dm", "--setting", "everyone");
 
   // ---- SessionStart notice for a home that only ever used DMs ----
-  assert.equal(notice("e"), null, "E hasn't registered a box key: silent");
+  // Detached flusher (as in real use): with a slow test DB, a sync flush can hit the hook's 1.5 s cap first.
+  assert.equal(notice("e", {}), null, "E hasn't registered a box key: silent");
   // The hook flushes its spool in a detached child, so the config may be written a moment after the hook returns.
-  for (let i = 0; i < 50 && !cfgOf("e").box_registered; i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 150 && !cfgOf("e").box_registered; i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(cfgOf("e").box_registered, "a hook's report flush registers the box key (1.5.2+), so the home can be DMed");
   assert.equal(cfgOf("e").box_registered, (await get(`/v1/homes/${E}`)).home.box_pub);
   ok("e", "dm", "--list");
