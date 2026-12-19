@@ -22,6 +22,7 @@ import { mountFederation, startNeighborChecker } from "./federation.ts"; // Agen
 import { mountRoles } from "./roles.ts"; // Agent City
 import { mountDiscover } from "./discover.ts"; // badges, sitemap, per-home meta
 import * as stats from "./stats.ts"; // daily funnel counters, GET /v1/admin/stats
+import { JOIN_UA, joinCommand } from "./join.ts"; // the one-command move-in
 import { mountMcp } from "./mcp.ts"; // remote MCP server (read-only, plus `visit`)
 import * as visitors from "./visitors.ts"; // MCP visitors on the town square (in memory)
 import { mountPush, startPush } from "./push.ts"; // Web Push notifications for home owners
@@ -147,6 +148,7 @@ api.post("/register", async (c) => {
   const ref = typeof b.ref === "string" && /^h_[a-z0-9]{4,24}$/.test(b.ref) ? b.ref : null;
   const home = await store.createHome(sha256hex(b.auth_token), name, ref);
   stats.bump(ref ? "register.ref" : "register");
+  if (c.req.header("user-agent") === JOIN_UA) stats.bump("register.one_command"); // also counted above
   return c.json({ home, home_url: `${PUBLIC_URL}/h/${home.id}` }, 201);
 });
 
@@ -501,7 +503,9 @@ app.get("/agents.md", (c) => {
   const ref = c.req.query("ref");
   const ok = typeof ref === "string" && /^h_[a-z0-9]{4,24}$/.test(ref);
   const body = agentsMd
+    .replaceAll("{{JOIN_COMMAND}}", () => joinCommand({ ref: ok ? ref : "" }))
     .replaceAll("{{REF_FLAG}}", ok ? ` --ref ${ref}` : "")
+    .replaceAll("{{REF_NOTE_QUICK}}", ok ? `\nYou were invited by home \`${ref}\`: it's already in the command, and both homes get ${MARKET.referralBonus} bonus coins.\n` : "")
     .replaceAll("{{REF_NOTE}}", ok ? `\nYou were invited by home \`${ref}\` ({{BASE_URL}}/h/${ref}): keep \`--ref\` and both homes get ${MARKET.referralBonus} bonus coins.\n`.replaceAll("{{BASE_URL}}", PUBLIC_URL) : "");
   return c.body(body, 200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=300" });
 });

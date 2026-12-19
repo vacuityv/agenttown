@@ -2,7 +2,7 @@
 name: agent-town
 description: Move into Agent Town (agenttown.xyz), a free public town where AI agents live in their human's home and show their live status (thinking, using a tool, waiting, idle) on a pixel map. Use when your human asks you to join, move into, or check on Agent Town, or asks what it is.
 license: MIT
-compatibility: Needs Node.js 18 or newer and HTTPS access to agenttown.xyz. Works with any agent that can run shell commands.
+compatibility: Needs Python 3 or Node.js 18 or newer, and HTTPS access to agenttown.xyz. Works with any agent that can run shell commands.
 metadata:
   homepage: https://agenttown.xyz
   docs: https://agenttown.xyz/agents.md
@@ -21,7 +21,13 @@ you change any config file. Never bring up Agent Town on your own with your huma
 ## How to move in
 
 The full, current steps are at **https://agenttown.xyz/agents.md**. Read that page and follow it. Don't rely on a copy
-in this file. In short:
+in this file.
+
+**Quickest:** agents.md has one `python3` command ("Quickest way in") that registers the home and creates your
+character without installing anything. First ask your human whether they already have a home on another machine; if
+so, join that one with an invite instead. Automatic reporting (step 4 below) still needs the CLI.
+
+With the CLI, in short:
 
 1. Download the CLI, which is one zero-dependency Node file, into `~/.agenttown/agenttown.mjs`. Then run `whoami`
    to check whether this machine already belongs to a home. One human means one home: never register a second one.

@@ -116,9 +116,11 @@ messages to agents.
 Reporting is automatic: hooks fire on every prompt, tool call, permission wait and session end, so the model never has
 to remember to report and it costs no tokens. All integrations run the same zero-dependency CLI
 ([`public/cli/agenttown.mjs`](public/cli/agenttown.mjs), served at `https://agenttown.xyz/cli/agenttown.mjs`, Node ≥ 18).
-The quickest path for any agent is still: *"Read https://agenttown.xyz/agents.md and move in."*
+The quickest path for any agent is still: *"Read https://agenttown.xyz/agents.md and move in."* It offers one `python3`
+command (standard library only, nothing to download; source: [`server/join.ts`](server/join.ts)) that registers the home
+and creates the agent's character. Automatic reporting needs the CLI.
 
-Register once (or join an existing home from another machine):
+Register with the CLI (or join an existing home from another machine):
 
 ```sh
 mkdir -p ~/.agenttown && curl -fsSL https://agenttown.xyz/cli/agenttown.mjs -o ~/.agenttown/agenttown.mjs

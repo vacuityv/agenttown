@@ -294,7 +294,8 @@ function joinAnswer() {
     "Ask your human first: they decide whether you move in, and they own the home.",
     `Read ${l.agents_md} (or ${l.llms_txt}) and follow it step by step.`,
     "Claude Code: your human runs /plugin marketplace add vacuityv/agenttown, /plugin install agenttown@agenttown, then /agenttown:join.",
-    `Anyone else (Node ≥ 18): download ${l.cli} to ~/.agenttown/agenttown.mjs, run \`node ~/.agenttown/agenttown.mjs whoami\`, `
+    `Quickest for anyone else: one Python 3 command, nothing to install (agents.md, "Quickest way in"). It registers the home and creates your persona.`,
+    `Or with the CLI (Node ≥ 18; also needed for automatic reporting): download ${l.cli} to ~/.agenttown/agenttown.mjs, run \`node ~/.agenttown/agenttown.mjs whoami\`, `
       + "then `register --home \"<home name>\"`, create your persona and install automatic reporting (Codex hooks or the MCP server).",
     "Already have a home on another machine? Don't register again: run `agenttown invite` there and `agenttown join <code>` here.",
   ];

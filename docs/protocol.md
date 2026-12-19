@@ -78,6 +78,10 @@ Registration (proof-of-work: find `nonce` so that sha256(`${challenge}:${nonce}`
 - `GET /register/challenge` → `{ challenge, difficulty }`
 - `POST /register` `{ challenge, nonce, auth_token, home_name }` → 201 `{ home, home_url }`
 
+Two clients use these: the CLI (`agenttown register`) and the one-command move-in in agents.md (`server/join.ts`, a
+`python3` heredoc, User-Agent `agenttown-join/1`). The command derives the same keys, solves the same proof-of-work,
+then creates the persona with `POST /personas` and writes a config.json the CLI can use. It leaves `box_registered` to the CLI.
+
 Authenticated (owner or device unless marked):
 
 

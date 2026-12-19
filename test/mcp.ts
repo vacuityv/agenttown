@@ -293,7 +293,10 @@ try {
   ] as [string, string][]) {
     assert.ok(v && !all.includes(v), `${what} never appears in MCP output`);
   }
-  for (const k of ["task_enc", "box_pub", "auth_hash", "owner_key", "enc_key", "device_token", "\"art\""]) assert.ok(!all.includes(k), `no ${k} field`);
+  // The one-command move-in (server/join.ts) is source code that names its own config fields: leave just that text out here.
+  const fields = all.replace(/python3 - [\s\S]*?\\nPY/g, "");
+  assert.ok(fields.length < all.length && !fields.includes("token_urlsafe"), "the command was cut out");
+  for (const k of ["task_enc", "box_pub", "auth_hash", "owner_key", "enc_key", "device_token", "\"art\""]) assert.ok(!fields.includes(k), `no ${k} field`);
   assert.deepEqual(await tableCounts(), before, "the MCP endpoint stores nothing");
 
   // ---- discovery ----
