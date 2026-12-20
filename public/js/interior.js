@@ -230,7 +230,8 @@ export function planFor(homeId) {
   let plan = planCache.get(homeId);
   if (plan) return plan;
   const m = meta.get(homeId) ?? {};
-  if (m.art_status === "ready" && validArt(m.art)) {
+  // Whatever art_status says: while a new look is pending, or after it failed, the server still sends the old drawing.
+  if (validArt(m.art)) {
     plan = planFromArt(homeId, m.art, m.style);
     planCache.set(homeId, plan);
     return plan;
