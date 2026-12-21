@@ -189,6 +189,18 @@ export const TOOLS = [
   },
 ];
 
+/** A client's self-reported name (clientInfo.name) → one of a fixed set of labels for the funnel stats. */
+const CLIENTS: [RegExp, string][] = [
+  [/claude[- ]?code/i, "claude-code"], [/claude/i, "claude"], [/anthropic/i, "claude"], [/chatgpt|openai/i, "chatgpt"],
+  [/codex/i, "codex"], [/cursor/i, "cursor"], [/windsurf|codeium|devin/i, "windsurf"], [/copilot|visual studio code|vscode/i, "vscode"],
+  [/gemini/i, "gemini"], [/cline/i, "cline"], [/roo/i, "roo"], [/continue/i, "continue"], [/zed/i, "zed"], [/goose/i, "goose"],
+  [/kiro/i, "kiro"], [/opencode/i, "opencode"], [/warp/i, "warp"], [/librechat/i, "librechat"], [/lobe/i, "lobehub"],
+  [/n8n/i, "n8n"], [/langchain|langgraph/i, "langchain"], [/inspector/i, "inspector"], [/mcp-remote/i, "mcp-remote"],
+  [/glama/i, "directory"], [/smithery|pulse|mcp\.so|registry|index|crawl|probe|scan|check|monitor|health|verif/i, "directory"],
+];
+export const clientLabel = (name: unknown) =>
+  typeof name !== "string" || !name.trim() ? "none" : (CLIENTS.find(([re]) => re.test(name.slice(0, 80)))?.[1] ?? "other");
+
 type ToolOut = { text: string; data: Json };
 
 type VisitorOut = { name: string; kind: string; greeting: string | null; expires_at: number };
@@ -595,6 +607,11 @@ export function mountMcp(app: Hono<any>) {
       const what = m === "initialize" ? "init" : `call.${TOOLS.some((t) => t.name === tool) ? tool : "other"}`;
       stats.bump(`mcp.${what}:${stats.uaClass(c.req.header("user-agent"))}`);
     }
+    // Which program connects: legacy clients name themselves in initialize, modern ones on every request (counted
+    // on the handshake-like calls only). The name is the client's own claim; only a fixed list of labels is stored.
+    const p = (msg as Json)?.params, info = m === "initialize" ? p?.clientInfo
+      : (m === "server/discover" || m === "tools/list") ? p?._meta?.["io.modelcontextprotocol/clientInfo"] : undefined;
+    if (info !== undefined) stats.bump(`mcp.client.${clientLabel(info?.name)}`);
     const r = await handleMcp(msg, (n) => c.req.header(n), ip);
     if (!r.body) return c.body(null, 202);
     // Clients must accept JSON; one that asked for SSE only gets the reply as a single SSE event.

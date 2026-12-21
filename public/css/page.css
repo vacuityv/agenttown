@@ -1,0 +1,16 @@
+/* Plain document pages (privacy): same palette as the app, readable line length. */
+:root { --bg: #14111d; --bg2: #1c1828; --line: #3b3354; --text: #f3e9d2; --muted: #a397bf; --accent: #ffcf6e;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 16px/1.6 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+a { color: var(--accent); }
+h1 { font-size: 28px; margin: 8px 0 4px; }
+h2 { font-size: 19px; margin: 32px 0 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+.muted { color: var(--muted); }
+.back { display: inline-block; margin-bottom: 12px; }

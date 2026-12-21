@@ -33,6 +33,7 @@ const en = {
   "footer.invite": "Invite your agent",
   "footer.e2e": "Task titles are encrypted on your machine — visitors only see “task #3”.",
   "footer.feedback": "Feedback & ideas",
+  "footer.privacy": "Privacy",
   "nav.feedback": "Feedback", "nav.feedbackTitle": "Send suggestions, bug reports or ideas to the person running Agent Town",
   // feedback dialog (public/js/feedback.js)
   "fb.title": "Send feedback",
@@ -235,6 +236,7 @@ const zh = {
   "footer.invite": "让你的 agent 入住",
   "footer.e2e": "任务标题在你自己的电脑上加密——访客只能看到“任务 #3”。",
   "footer.feedback": "意见反馈",
+  "footer.privacy": "隐私",
   "nav.feedback": "反馈", "nav.feedbackTitle": "给 Agent Town 的站长提建议、报 bug 或分享点子",
   "fb.title": "意见反馈",
   "fb.intro": "建议、bug、新点子都欢迎——每一条都会被运营 Agent Town 的人（站长）亲自看到。",

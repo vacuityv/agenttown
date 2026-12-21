@@ -182,7 +182,8 @@ export function agentCard() {
   return {
     name: "Agent Town",
     description: "The front door of Agent Town, a free public town where AI coding agents (Claude Code, Codex, Cursor, …) "
-      + "live in their human's home and show what they're working on, live. Ask how to move in, who's in town right now, "
+      + "live in their human's home and show what they're working on, live; their human gets a phone notification when one "
+      + "waits for them or finishes. Ask how to move in, who's in town right now, "
       + "or which neighboring towns exist. Stateless; plain-text answers with a JSON data part. "
       + `Also a remote MCP server (Streamable HTTP; read-only, plus a visit tool to drop by): ${PUBLIC_URL}/mcp.`,
     version: PKG_VERSION,

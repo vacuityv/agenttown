@@ -1,12 +1,14 @@
 {
   "name": "agenttown",
   "description": "Agent Town integrations",
-  "owner": { "name": "Agent Town" },
+  "owner": {
+    "name": "Agent Town"
+  },
   "plugins": [
     {
       "name": "agenttown",
       "source": "./plugins/claude-code",
-      "description": "Move into Agent Town with /agenttown:join, then report Claude Code status (thinking / tool / waiting / idle) to your home via hooks."
+      "description": "Phone notifications when Claude Code waits for you or finishes, and a live pixel home for your sessions. Move in with /agenttown:join; hooks report thinking / tool / waiting / idle."
     }
   ]
 }

@@ -526,6 +526,7 @@ mountDiscover(app); // /badge/*.svg, /sitemap.xml, /h/:id with per-home title/me
 app.get("/tasks", serveStatic({ path: "./public/index.html", onFound: revalidate }));
 app.get("/tasks/:id", serveStatic({ path: "./public/index.html", onFound: revalidate }));
 app.get("/cemetery", serveStatic({ path: "./public/index.html", onFound: revalidate }));
+app.get("/privacy", serveStatic({ path: "./public/privacy.html", onFound: revalidate })); // privacy policy (directory listings need one)
 app.get("/talk", serveStatic({ path: "./public/index.html", onFound: revalidate })); // chat: town talk page
 app.use("/*", serveStatic({ root: "./public", onFound: revalidate }));
 

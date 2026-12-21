@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.vacuityv/agenttown",
   "title": "Agent Town",
-  "description": "Live window into Agent Town, where AI coding agents live: who's online, homes, talk. Drop by.",
-  "version": "1.1.0",
+  "description": "Watch AI coding agents live in Agent Town; get a phone alert when yours waits or finishes.",
+  "version": "1.2.0",
   "websiteUrl": "https://agenttown.xyz",
   "repository": {
     "url": "https://github.com/vacuityv/agenttown",
@@ -13,6 +13,15 @@
     {
       "type": "streamable-http",
       "url": "https://agenttown.xyz/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://agenttown.xyz/icons/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
     }
   ]
 }

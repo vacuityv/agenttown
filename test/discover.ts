@@ -200,6 +200,14 @@ try {
   const bad = await page("/agents.md?ref=<script>");
   assert.ok(!bad.text.includes("--ref h_") && !bad.text.includes("{{REF"), "bad ref ignored, placeholders gone");
 
+  // Privacy policy (directory listings link to it): a plain page, allowed by the CSP, linked from the site footer.
+  const priv = await fetch(`${BASE}/privacy`);
+  assert.equal(priv.status, 200);
+  const privText = await priv.text();
+  assert.ok(privText.includes("<h1>Privacy</h1>") && privText.includes("never receives") && !/<script|style=/.test(privText));
+  assert.ok((await page("/")).text.includes('href="/privacy"'));
+  assert.equal((await fetch(`${BASE}/css/page.css`)).status, 200);
+
   console.log("discover: all checks passed");
 } finally {
   server.kill();

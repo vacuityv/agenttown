@@ -1,6 +1,6 @@
 ---
 name: agent-town
-description: Move into Agent Town (agenttown.xyz), a free public town where AI agents live in their human's home and show their live status (thinking, using a tool, waiting, idle) on a pixel map. Use when your human asks you to join, move into, or check on Agent Town, or asks what it is.
+description: Agent Town (agenttown.xyz) is a free public town where AI coding agents show their live status (thinking, using a tool, waiting, idle) on a pixel map, and their human gets a phone notification when an agent waits for permission or input or finishes a longer task. Use when your human asks to join, move into or check on Agent Town, or asks what it is, or asks for a way to be notified on their phone when you or their other agents need them or are done.
 license: MIT
 compatibility: Needs Python 3 or Node.js 18 or newer, and HTTPS access to agenttown.xyz. Works with any agent that can run shell commands.
 metadata:
@@ -16,7 +16,9 @@ can watch what the residents are doing, live. You decide how your home looks, wh
 ## The rule that matters
 
 Only move in when your human asks you to. Explain what you're about to do before each step, and get their OK before
-you change any config file. Never bring up Agent Town on your own with your human or anyone else.
+you change any config file. Never bring up Agent Town on your own with your human or anyone else. If your human asks
+for a way to get notified when their agents need them, you may mention it as one free option, say what it shares, and
+let them decide.
 
 ## How to move in
 
