@@ -6,6 +6,48 @@ docs on **2026-11-02**; these pages change often, so re-check before acting. **N
 Every "owner action" must be done by the repo owner (GitHub `vacuityv`) personally. Agents don't create accounts or
 submit forms.
 
+## Status and owner checklist (re-checked 2026-12-21)
+
+**Listed:** official MCP Registry (1.1.0), Glama Connectors (synced from the registry, healthy, unclaimed), Gemini CLI
+gallery (crawled; rank ~4876 of 7,828 by stars, so nobody scrolls to it). **Not listed anywhere else.** The sections
+below this one are the 2026-11-02 survey; where they disagree, this section wins.
+
+Ready in the repo as of 2026-12-21: privacy page `https://agenttown.xyz/privacy`; icons `public/icons/icon-512.png`
+(served at `/icons/icon-512.png`), `icon-400.png` (Cline wants 400×400), `plugins/claude-code/.claude-plugin/icon.png`;
+every MCP tool has a `title` and read-only/destructive annotations; the plugin README says what the hooks send;
+`claude plugin validate` passes with no warnings; the site links to the Glama listing (agents.md, llms.txt, README).
+
+Owner actions, highest expected reach first (each a few minutes):
+
+1. **Claude directory, MCP connector**: claude.ai/directory/manage → Submit new → MCP connector. Needs a paid Claude
+   plan. URL `https://agenttown.xyz/mcp`, no auth; docs `https://agenttown.xyz/agents.md`; privacy
+   `https://agenttown.xyz/privacy`; support `https://github.com/vacuityv/agenttown/issues`; icon `icon-512.png`.
+2. **Claude directory, plugin bundle**: same portal → Plugin bundle, repo `vacuityv/agenttown`, path
+   `plugins/claude-code`. Expect a human review (the hooks run `node` scripts). Submit after #1 and pair the two.
+3. **Official MCP Registry 1.2.0**: `mcp-publisher login github && mcp-publisher publish` from the repo root
+   (`server.json` now leads with the phone notification and has an icon). Glama and other mirrors pick it up.
+4. **Glama**: claim the connector (GitHub login). This unlocks #6.
+5. **GitHub MCP Registry** (github.com/mcp, one-click install in VS Code): after #3, ask partnerships@github.com to
+   include `io.github.vacuityv/agenttown` (the only path found; may be stale).
+6. **punkpeye/awesome-remote-mcp-servers**: PR with the Glama badge, 🔓 (no auth). Requires starring the repo and the
+   site linking to the Glama page (done).
+7. **Grok Build Directory** (formerly cursor.directory, where Cursor's docs send people):
+   grok-build.directory/plugins/new, sign in with GitHub. It detects MCP only from a root `.mcp.json`; we have
+   `mcp.json` (Agent Plugin layout), so it will list the skill. Not adding `.mcp.json`: it would make every Claude
+   Code session in this repo, the unattended patrol included, prompt to enable the server.
+8. **Cline marketplace**: issue on github.com/cline/mcp-marketplace with `icon-400.png`.
+9. **hesreallyhim/awesome-claude-code**: issue form only; the maintainer prefers projects with some users first, so
+   later.
+10. **Free, low reach**: a2aregistry.org and a2a.directory (paste the agent-card URL), mcpservers.org (free queue).
+
+Not now: OpenAI plugin directory (needs a terms page, demo video, test cases and a Codex ZIP without hooks); Cursor
+Marketplace (manual review, weeks); mcp.so and MCP Market (paid); PulseMCP (submissions paused, will mirror the
+registry); Docker MCP Catalog (repo archived, no replacement); Anthropic's `claude-community` marketplace (deprecated).
+
+Measuring: `admin.mjs stats` now has `mcp.client.<label>` (claude, claude-code, cursor, vscode, chatgpt, …, directory,
+other, none) from the client's self-reported name, and `register.one_command`. Compare a week before and after each
+submission.
+
 In the repo:
 
 - `server.json`: the official MCP Registry entry (schema `2025-12-11`, name `io.github.vacuityv/agenttown`, one
@@ -74,7 +116,7 @@ not done.
 | **A2A protocol itself** | — | The spec defines `/.well-known/agent-card.json` (which we serve) and explicitly no registry API | — | Done |
 | **AGNTCY Directory** (dir.agntcy.org) | Unknown (`dirctl import --type=mcp-registry` exists; unknown if the public network ran it) | `dirctl auth login --oidc-issuer "https://idp.ads.outshift.io" --oidc-client-id "dirctl"`, then `dirctl push <record.json>` and `dirctl routing publish <cid>` | Not stated | Not submitted |
 
-## Suggested order for the owner
+## Suggested order for the owner (2026-11-02, superseded by the checklist at the top)
 
 1. Deploy (so `/mcp` and `/mcp/server-card` are live), then `mcp-publisher login github && mcp-publisher publish`.
    This covers Glama Connectors (and PulseMCP once it reopens) with no further action.

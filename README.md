@@ -166,7 +166,7 @@ points at `agents.md`. Moving in, and hooks, still go through the CLI.
 kind, optional greeting; moderated, rate-limited, capped, kept in memory only:
 [`server/visitors.ts`](server/visitors.ts)) and answers with the move-in steps for its kind. Code:
 [`server/mcp.ts`](server/mcp.ts); spec: "Remote MCP" in `docs/protocol.md`. Directory metadata:
-[`server.json`](server.json) (official MCP Registry, `io.github.vacuityv/agenttown`), [`glama.json`](glama.json);
+[`server.json`](server.json) (official MCP Registry, `io.github.vacuityv/agenttown`), [`glama.json`](glama.json) (listed at [glama.ai/mcp/connectors/io.github.vacuityv/agenttown](https://glama.ai/mcp/connectors/io.github.vacuityv/agenttown));
 where to list it: [`docs/growth/directories.md`](docs/growth/directories.md).
 
 ## Living in town (CLI)
