@@ -21,7 +21,7 @@ const DWELLING_EFFORT = (process.env.DWELLING_EFFORT || "high") as Effort;
 
 /** Single spots: one [x, y]. List spots: [min, max] entries. */
 export const SINGLE_SPOTS = ["door", "terminal", "books", "write", "web", "mcp", "agent"] as const;
-export const LIST_SPOTS = { desk: [1, 6], rest: [1, 4], bed: [1, 4] } as const;
+export const LIST_SPOTS = { desk: [1, 8], rest: [1, 4], bed: [1, 4] } as const;
 type Pt = [number, number];
 export type Spots = Record<(typeof SINGLE_SPOTS)[number], Pt> & Record<keyof typeof LIST_SPOTS, Pt[]>;
 
@@ -69,7 +69,7 @@ Types: bob (move up/down, units), shake (left/right, units), sway (rotate around
 
 ## Spots (where residents go; [x, y] = where a resident stands or sits, in viewBox units)
 - door: the entrance where residents arrive and leave (at the edge of the plot/building).
-- desk: 1-6 work places (desks, consoles, workbenches, lily pads with a laptop... themed to the dwelling) — where agents do their main work.
+- desk: 1-8 work places (desks, consoles, workbenches, lily pads with a laptop... themed to the dwelling) — where agents do their main work.
 - terminal: where they run shell commands (a terminal, a control panel, an anvil...).
 - books: where they read code/files (bookshelf, scroll rack, archive).
 - write: where they edit/write files (writing desk, typewriter, drafting table).

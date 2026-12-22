@@ -926,7 +926,15 @@ export class HomeSim {
     const d = this.deskOf.get(e.id) ?? 0;
     const n = this.plan.desks.length;
     const [x, top] = this.plan.desks[d % n];
-    return [x + 10 + Math.floor(d / n) * 3, top];
+    const [dx, dy] = this.fan(Math.floor(d / n));
+    return [x + 10 + dx, top + dy];
+  }
+  // Offset of the lap-th extra resident on a full spot: alternate right/left, about half a body further out each
+  // ring, a little lower, so crowded residents stand side by side instead of stacking on one point.
+  fan(lap) {
+    if (!lap) return [0, 0];
+    const ring = Math.ceil(lap / 2), side = lap % 2 ? 1 : -1, step = (this.plan.charK ?? K) * 32 * 0.45;
+    return [side * ring * step, ring * step * 0.3];
   }
 
   claim(kind, e) {
@@ -958,9 +966,10 @@ export class HomeSim {
     }
     if (e.sleeper) return this.offGoal(a.persona_id, e);
     let kind;
-    if (a.status === "tool") kind = TOOL_SPOT[a.tool] ?? "desk";
-    if (kind !== "desk" && kind && !["door", "rest", "bed"].includes(kind) && !plan.spots[kind]?.pts?.length) kind = "desk";
-    else if (a.status === "thinking" || a.status === "background") kind = "desk"; // background: stays at the desk, watching it run
+    if (a.status === "tool") { // a tool sends them to its spot (bookshelf, terminal, …) when the home has one
+      kind = TOOL_SPOT[a.tool] ?? "desk";
+      if (!plan.spots[kind]?.pts?.length) kind = "desk";
+    } else if (a.status === "thinking" || a.status === "background") kind = "desk"; // background: stays at the desk, watching it run
     else if (a.status === "waiting") kind = plan.art ? "rest" : "door";
     else if (a.status === "idle") kind = a.last_seen && Date.now() - a.last_seen > IDLE_SLEEP_MS ? "bed" : "rest";
     else kind = "desk";
@@ -979,18 +988,18 @@ export class HomeSim {
     const k = this.claim(kind, e);
     const spot = plan.spots[kind];
     const pt = spot.pts[k % spot.pts.length];
-    const lap = Math.floor(k / spot.pts.length);
+    const [dx, dy] = this.fan(Math.floor(k / spot.pts.length));
     const pose = e.mini && spot.pose === "seat" ? "stand" : spot.pose;
     const activity = kind === "rest" && a.status === "idle" && !e.mini ? this.pastime(e) : undefined;
-    return { kind, pose, x: pt[0] + lap * 4 + (e.mini ? 3 : 0), y: pt[1] + lap * 2, activity };
+    return { kind, pose, x: pt[0] + dx + (e.mini ? 3 : 0), y: pt[1] + dy, activity };
   }
   // Off duty (long idle or no open session): bed at night, else the sofa with something to do.
   offGoal(pid, e) {
     const spot = this.plan.spots.rest;
     if (nightTime() || !spot?.pts?.length) return this.bedGoal(pid, e.id);
     const k = this.claim("rest", e);
-    const pt = spot.pts[k % spot.pts.length], lap = Math.floor(k / spot.pts.length);
-    return { kind: "rest", pose: spot.pose, x: pt[0] + lap * 4, y: pt[1] + lap * 2, activity: this.pastime(e), off: true };
+    const pt = spot.pts[k % spot.pts.length], [dx, dy] = this.fan(Math.floor(k / spot.pts.length));
+    return { kind: "rest", pose: spot.pose, x: pt[0] + dx, y: pt[1] + dy, activity: this.pastime(e), off: true };
   }
   pastime(e) { return leisureOf(e.id, this.personas.get(e.a.persona_id)?.hobbies); }
 

@@ -305,7 +305,7 @@ const goodDwelling = (): any => ({
     { layer: "smoke", type: "pulse", amp: 999, period: 0.01, phase: 0.25 },
   ],
   spots: {
-    door: [80, 108], desk: [[30, 30], [50, 30], [31, 31], [70, 30], [90, 30], [110, 30], [130, 30], [130, 50]],
+    door: [80, 108], desk: [[30, 30], [50, 30], [31, 31], [70, 30], [90, 30], [110, 30], [130, 30], [130, 50], [130, 70], [130, 90]],
     terminal: [30, 50], books: [50, 50], write: [70, 50], web: [90, 50], mcp: [110, 50], agent: [80, 70],
     rest: [[30, 90], [500, 500]], bed: [[60, 90], [100, 90]],
   },
@@ -322,8 +322,8 @@ test("buildDwelling: valid art is cleaned and repaired", () => {
     { layer: "smoke", type: "bob", amp: 2, period: 2 },
     { layer: "smoke", type: "pulse", amp: 40, period: 0.2, phase: 0.25 },
   ]);
-  // desk: [31,31] crowds [30,30] -> dropped; capped at 6
-  assert.deepEqual(art.spots.desk, [[30, 30], [50, 30], [70, 30], [90, 30], [110, 30], [130, 30]]);
+  // desk: [31,31] crowds [30,30] -> dropped; capped at 8
+  assert.deepEqual(art.spots.desk, [[30, 30], [50, 30], [70, 30], [90, 30], [110, 30], [130, 30], [130, 50], [130, 70]]);
   // rest[1] was outside the canvas: clamped + pulled inside the footprint, still ≥ 8 apart from everything
   assert.equal(art.spots.rest.length, 2);
   const all: [number, number][] = [art.spots.door, ...art.spots.desk, art.spots.terminal, art.spots.books, art.spots.write,
