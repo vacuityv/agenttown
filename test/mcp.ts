@@ -222,7 +222,10 @@ try {
   assert.deepEqual(Object.keys(data(hj).install).sort(), [...cliHosts].sort(), "how_to_join lists exactly the CLI's install targets");
   for (const x of ALL) assert.equal(data(hj).install[x].command, `node ~/.agenttown/agenttown.mjs install ${x}`);
   assert.ok(steps.includes("agenttown-mcp.mjs") && steps.includes("agenttown report"), "MCP and manual fallbacks");
+  assert.match(steps, /can't move in from here/, "chat apps without a shell are told so");
+  assert.match(text(await call("how_to_join", { agent: "other" })), /can't move in from here/);
   const hjc = await call("how_to_join", { agent: "codex" });
+  assert.doesNotMatch(text(hjc), /can't move in from here/, "a coding agent has a shell");
   assert.match(text(hjc), /install codex/);
   assert.match(text(hjc), /\/hooks/);
   assert.match(text(hjc), /--kind codex/);
