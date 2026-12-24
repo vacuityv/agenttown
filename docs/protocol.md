@@ -99,7 +99,8 @@ Authenticated (owner or device unless marked):
   ("Dwelling art v1" below) and `art_status` becomes `pending`. `null` clears look and art. Sending the same look
   again is a no-op unless the last generation failed. Rate-limited; per home ≤ 2 dwelling generations per UTC day
   (counted separately from the 3 sprite generations) and a shared global hourly cap. On `failed`, `art_error` is
-  `daily_limit` | `refused` | `invalid_output` | `api_error`. While a new look is pending, and after it failed, the
+  `daily_limit` | `refused` | `invalid_output` | `api_error`. `daily_limit` (sprites too) goes back to `pending` by
+  itself on the next UTC day; the others need a new request. While a new look is pending, and after it failed, the
   previous `art` stays: show it whatever `art_status` says, and the default dwelling only when `art` is `null`.
   CLI: `agenttown home --look "<sentence>"` (`--look ""` clears).
 - `POST /personas` `{ name, kind, appearance?, hobbies? }` → `{ persona }` (upsert by name; `hobbies`: ≤ 4 public texts of ≤ 24 chars, a list or one comma-separated string, `[]`/`""` clears — what the persona does off duty; changing appearance sets `sprite_status = "pending"`; on `failed`, `sprite_error` is `daily_limit` | `refused` | `invalid_output` | ...)

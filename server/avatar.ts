@@ -107,8 +107,38 @@ setRenovationProvider((id, artStatus) => {
   return null;
 });
 
+// ---------------------------------------------------------------- daily limit: draw it the next day
+
+/**
+ * Puts requests that hit the daily cap back in the queue once their home has room again (the next UTC day), so nobody
+ * has to send the same text twice. Only follows caps hit in the last few days: older avatar_usage rows don't count, so a
+ * long-forgotten look never replaces the current one. Returns the revived ids per kind.
+ */
+export async function reviveDailyLimited(now = new Date()): Promise<Record<Job["kind"], string[]>> {
+  const today = now.toISOString().slice(0, 10);
+  const since = new Date(now.getTime() - 3 * 86400_000).toISOString().slice(0, 10);
+  const revive = async (table: "personas" | "homes", home: string, status: string, error: string, { col, perDay }: Job) => {
+    const ids: string[] = (await all(db(), `
+      SELECT t.id FROM ${table} t WHERE t.${status} = 'failed' AND t.${error} = 'daily_limit'
+        AND EXISTS (SELECT 1 FROM avatar_usage u WHERE u.home_id = t.${home} AND u.day >= ? AND u.day < ? AND u.${col} >= ?)
+        AND NOT EXISTS (SELECT 1 FROM avatar_usage u WHERE u.home_id = t.${home} AND u.day = ? AND u.${col} >= ?)
+      LIMIT 50`, [since, today, perDay, today, perDay])).map((r) => r.id);
+    for (const id of ids) {
+      await run(db(), `UPDATE ${table} SET ${status} = 'pending', ${error} = NULL
+        WHERE id = ? AND ${status} = 'failed' AND ${error} = 'daily_limit'`, [id]);
+    }
+    return ids;
+  };
+  return {
+    sprite: await revive("personas", "home_id", "sprite_status", "sprite_error", SPRITE),
+    dwelling: await revive("homes", "id", "art_status", "art_error", DWELLING),
+  };
+}
+
 // ---------------------------------------------------------------- worker
 
+const REVIVE_MS = 60_000;
+let nextRevive = 0;
 const recentCalls: number[] = []; // timestamps of generations in the last hour (process-local)
 const backoff = new Map<string, { until: number; tries: number }>(); // transient API errors, by job:id
 let pausedUntil = 0;
@@ -209,6 +239,14 @@ export function startAvatarWorker() {
     if (busy) return;
     busy = true;
     try {
+      if (Date.now() >= nextRevive) {
+        nextRevive = Date.now() + REVIVE_MS;
+        const revived = await reviveDailyLimited();
+        for (const j of JOBS) for (const id of revived[j.kind]) {
+          console.log(`avatar: ${j.kind} ${id} back in the queue after the daily limit`);
+          await j.emit(id);
+        }
+      }
       while (await processOne()); // serial: one generation at a time
     } catch (e) {
       console.error("avatar: worker error", e);

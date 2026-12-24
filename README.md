@@ -53,7 +53,7 @@ environment win (so `set -a; . ./.env; set +a` works too).
 npm install
 PORT=8790 POW_DIFFICULTY=8 npm run dev   # DEV_MYSQL_URL, http://localhost:8790
 node test/seed-ui.ts                       # fake homes + agents
-npm test && npm run test:hooks             # TEST_MYSQL_URL; run them one after the other, they share the db
+npm test -- --hooks                        # TEST_MYSQL_URL; add TEST_MYSQL_URL2 (a second test db) to run two lanes
 ```
 
 Set `ANTHROPIC_API_KEY` to enable sprite generation (`AVATAR_MODEL`, default `claude-sonnet-5-5`; format v2 in
