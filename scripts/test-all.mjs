@@ -1,18 +1,21 @@
 #!/usr/bin/env node
 // Runs the test files, one lane per test database: each file wipes its database, so a database only ever has one test
 // at a time. TEST_MYSQL_URL is the first lane; set TEST_MYSQL_URL2 (another throwaway database) to run two in parallel.
+// Files that use no database run in a lane of their own next to those.
 //   node scripts/test-all.mjs [--hooks]     --hooks adds test/hooks.ts
 import { spawn } from "node:child_process";
 import { loadLocalEnv } from "../server/local-env.ts";
 
 loadLocalEnv();
 const files = ["market", "town", "chat", "moderation", "smoke", "federation", "feedback", "join", "discover", "push", "mcp",
-  "visitors", "sdk", "avatar", "svg-sanitize", "adapters", "release"];
+  "visitors", "sdk", "avatar"];
+const noDb = ["adapters", "svg-sanitize", "release"];
 if (process.argv.includes("--hooks")) files.unshift("hooks");
-const EXCLUSIVE = ["hooks", "moderation"]; // same port
+const EXCLUSIVE = ["hooks", "moderation", "town"]; // hooks shares a port with each of the others
 const lanes = [...new Set([process.env.TEST_MYSQL_URL, process.env.TEST_MYSQL_URL2].filter(Boolean))];
 if (!lanes.length) lanes.push("");
 
+const total = files.length + noDb.length;
 const queue = [...files], running = new Set(), failed = [];
 const runFile = (name, url) => new Promise((done) => {
   const t0 = Date.now();
@@ -27,7 +30,8 @@ const runFile = (name, url) => new Promise((done) => {
     done();
   });
 });
-await Promise.all(lanes.map(async (url) => {
+const noDbLane = async () => { for (const name of noDb) await runFile(name, ""); };
+await Promise.all([noDbLane(), ...lanes.map(async (url) => {
   while (queue.length) {
     const i = queue.findIndex((f) => !(EXCLUSIVE.includes(f) && EXCLUSIVE.some((x) => running.has(x))));
     if (i < 0) { await new Promise((r) => setTimeout(r, 200)); continue; }
@@ -36,6 +40,6 @@ await Promise.all(lanes.map(async (url) => {
     await runFile(name, url);
     running.delete(name);
   }
-}));
-console.log(failed.length ? `FAILED: ${failed.join(", ")}` : `all ${files.length} test files passed`);
+})]);
+console.log(failed.length ? `FAILED: ${failed.join(", ")}` : `all ${total} test files passed`);
 process.exit(failed.length ? 1 : 0);

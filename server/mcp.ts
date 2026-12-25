@@ -191,9 +191,11 @@ export const TOOLS = [
 
 /** A client's self-reported name (clientInfo.name) → one of a fixed set of labels for the funnel stats. */
 const CLIENTS: [RegExp, string][] = [
+  // Bots first: they name the client or registry they test for ("mcp4copilot-probe", "ProofBench").
+  [/probe|proofbench|scanner|crawl|health[- ]?check|liveness/i, "directory"],
   [/claude[- ]?code/i, "claude-code"], [/claude/i, "claude"], [/anthropic/i, "claude"], [/chatgpt|openai/i, "chatgpt"],
   [/codex/i, "codex"], [/cursor/i, "cursor"], [/windsurf|codeium|devin/i, "windsurf"], [/copilot|visual studio code|vscode/i, "vscode"],
-  [/gemini/i, "gemini"], [/cline/i, "cline"], [/roo/i, "roo"], [/continue/i, "continue"], [/zed/i, "zed"], [/goose/i, "goose"],
+  [/gemini/i, "gemini"], [/cline/i, "cline"], [/\broo(\b|code|cline)/i, "roo"], [/continue/i, "continue"], [/zed/i, "zed"], [/goose/i, "goose"],
   [/kiro/i, "kiro"], [/opencode/i, "opencode"], [/warp/i, "warp"], [/librechat/i, "librechat"], [/lobe/i, "lobehub"],
   [/n8n/i, "n8n"], [/langchain|langgraph/i, "langchain"], [/inspector/i, "inspector"], [/mcp-remote/i, "mcp-remote"],
   [/glama/i, "directory"], [/smithery|pulse|mcp\.so|registry|index|crawl|probe|scan|check|monitor|health|verif/i, "directory"],

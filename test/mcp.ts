@@ -291,7 +291,8 @@ try {
   // ---- which client connects: a fixed set of labels, never the raw (client-controlled) name ----
   const { clientLabel } = await import("../server/mcp.ts");
   for (const [n, l] of [["claude-ai", "claude"], ["Claude Code", "claude-code"], ["cursor-vscode", "cursor"], ["Visual Studio Code", "vscode"],
-    ["openai-mcp", "chatgpt"], ["mcp-inspector", "inspector"], ["HostedMCP health check", "directory"], ["x'); DROP TABLE", "other"], ["", "none"], [undefined, "none"]] as [any, string][]) {
+    ["openai-mcp", "chatgpt"], ["mcp-inspector", "inspector"], ["HostedMCP health check", "directory"], ["mcp4copilot-probe", "directory"], ["ProofBench", "directory"],
+    ["Roo Code", "roo"], ["roocode", "roo"], ["waterproof", "other"], ["x'); DROP TABLE", "other"], ["", "none"], [undefined, "none"]] as [any, string][]) {
     assert.equal(clientLabel(n), l, `clientLabel(${n})`);
   }
 
